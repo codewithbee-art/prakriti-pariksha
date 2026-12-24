@@ -1,0 +1,611 @@
+/* Landing page */
+
+.hero {
+  position: relative;
+  padding: clamp(48px, 7vw, 92px) 0 clamp(48px, 6vw, 84px);
+  overflow: hidden;
+  /* Tinted hero banner — #DBEAFE/60 fading into the layered canvas */
+  background: linear-gradient(180deg, rgba(219, 234, 254, 0.6) 0%, rgba(219, 234, 254, 0) 100%);
+  border-bottom: 1px solid rgba(219, 234, 254, 0.55);
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lotusRight,
+.lotusLeft {
+  position: absolute;
+  display: block;
+  color: rgba(30, 64, 175, 0.1); /* #1E40AF at 10% */
+}
+
+.lotusRight {
+  top: -150px;
+  right: -140px;
+  width: clamp(340px, 42vw, 560px);
+}
+
+.lotusLeft {
+  bottom: -210px;
+  left: -160px;
+  width: clamp(280px, 32vw, 440px);
+}
+
+.lotusSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.heroTitle {
+  margin-top: 20px;
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  color: var(--brand);
+}
+
+.heroTitle em {
+  font-style: italic;
+  color: var(--brand-hover);
+}
+
+.heroLede {
+  margin-top: 24px;
+  max-width: 560px;
+  color: var(--text);
+  font-size: 1.06rem;
+  line-height: 1.75;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.trustList {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 32px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+  color: var(--text-soft);
+}
+
+.trustList li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trustList li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-mid);
+}
+
+/* ---- Hero visual ---- */
+
+.heroVisual {
+  display: grid;
+  place-items: center;
+}
+
+.orbit {
+  position: relative;
+  width: min(380px, 78vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.orbitRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(30, 64, 175, 0.2);
+  animation: spin 70s linear infinite;
+}
+
+.orbitRing::before,
+.orbitRing::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-royal);
+  opacity: 0.55;
+}
+
+.orbitRing::before {
+  top: 14%;
+  left: 14%;
+}
+
+.orbitRing::after {
+  bottom: 12%;
+  right: 16%;
+}
+
+.orbitDonut {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 10%;
+  background: conic-gradient(
+    #0284c7 0% 38%,
+    #d97706 38% 70%,
+    #0d9488 70% 100%
+  );
+  box-shadow: 0 30px 56px -30px rgba(30, 64, 175, 0.45);
+  animation: floaty 8s var(--ease) infinite;
+}
+
+.orbitHole {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: inset 0 0 0 1px var(--border), inset 0 6px 24px rgba(30, 64, 175, 0.08);
+}
+
+.orbitSanskrit {
+  font-family: var(--font-devanagari);
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--brand);
+}
+
+.orbitCaption {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.orbitChip {
+  position: absolute;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* The conic ring runs clockwise from the top:
+   blue 0%–38% (top-right), amber 38%–70% (bottom), teal 70%–100% (top-left).
+   Each pill sits on its matching arc and uses the same legend colour
+   (#0284c7 / #d97706 / #0d9488) as the footer key. */
+
+.chipVata {
+  top: 21%;
+  right: 10%;
+  color: #0284c7; /* Vata — blue segment, top-right */
+}
+
+.chipPitta {
+  bottom: 9%;
+  left: 23%;
+  color: #d97706; /* Pitta — amber segment, bottom */
+}
+
+.chipKapha {
+  top: 23%;
+  left: 3%;
+  color: #0d9488; /* Kapha — teal segment, top-left */
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ---- Sections ---- */
+
+.section {
+  padding: clamp(44px, 6vw, 76px) 0;
+  /* Transparent so the fixed layered page canvas shows through */
+  background: transparent;
+}
+
+.sectionHead {
+  max-width: 680px;
+  margin-bottom: 38px;
+}
+
+.sectionTitle {
+  margin-top: 16px;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand);
+}
+
+.sectionLede {
+  margin-top: 16px;
+  color: var(--text);
+  font-size: 1.04rem;
+  line-height: 1.75;
+}
+
+.doshaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.doshaCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 28px 26px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px -10px rgba(30, 64, 175, 0.12);
+  overflow: hidden;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.doshaCard:hover {
+  transform: translateY(-4px);
+  border-color: #bfdbfe;
+  box-shadow: 0 18px 40px -16px rgba(30, 64, 175, 0.22);
+}
+
+.doshaBar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+}
+
+.doshaTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.doshaGlyph {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.doshaName {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand);
+}
+
+.doshaEnglish {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.doshaBody {
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.68;
+}
+
+.doshaSigns {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  color: var(--text-soft);
+}
+
+/* ---- Approach ---- */
+
+.approach {
+  background: linear-gradient(
+    180deg,
+    rgba(219, 234, 254, 0.28) 0%,
+    rgba(248, 250, 252, 0.5) 55%,
+    rgba(219, 234, 254, 0.18) 100%
+  );
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.stepGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  padding: 26px 24px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px -14px rgba(30, 64, 175, 0.14);
+}
+
+.stepNum {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand);
+}
+
+.stepTitle {
+  margin-top: 14px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brand);
+}
+
+.stepBody {
+  margin-top: 10px;
+  color: var(--text);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+/* ---- CTA band ---- */
+
+.ctaBand {
+  padding: 40px 0 56px;
+  background: transparent;
+}
+
+.ctaCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  padding: clamp(30px, 4.4vw, 52px);
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid rgba(30, 64, 175, 0.16);
+  border-radius: var(--radius-xl);
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 18px 44px -20px rgba(30, 64, 175, 0.24);
+}
+
+.ctaCard::after {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 64, 175, 0.14), transparent 66%);
+  pointer-events: none;
+}
+
+.ctaText {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+
+.ctaKicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand-hover);
+}
+
+.ctaTitle {
+  margin-top: 12px;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: var(--brand);
+}
+
+.ctaBody {
+  margin-top: 14px;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--text);
+}
+
+.ctaBtn {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ---- Nepali typography ---- */
+
+:global(html[lang="ne"]) .heroTitle {
+  font-size: clamp(2.15rem, 4.6vw, 3.85rem);
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+:global(html[lang="ne"]) .heroTitle em {
+  font-style: normal;
+}
+
+:global(html[lang="ne"]) .orbitSanskrit {
+  line-height: 1.32;
+}
+
+:global(html[lang="ne"]) .orbitCaption {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.45;
+}
+
+:global(html[lang="ne"]) .orbitChip {
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  line-height: 1.45;
+}
+
+:global(html[lang="ne"]) .sectionTitle {
+  line-height: 1.4;
+}
+
+:global(html[lang="ne"]) .doshaName {
+  line-height: 1.35;
+}
+
+:global(html[lang="ne"]) .doshaEnglish {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  line-height: 1.45;
+}
+
+:global(html[lang="ne"]) .doshaSigns {
+  line-height: 1.65;
+}
+
+:global(html[lang="ne"]) .stepNum {
+  line-height: 1.2;
+}
+
+:global(html[lang="ne"]) .stepTitle {
+  line-height: 1.45;
+}
+
+:global(html[lang="ne"]) .ctaKicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.035em;
+  text-transform: none;
+}
+
+:global(html[lang="ne"]) .ctaTitle {
+  line-height: 1.42;
+}
+
+:global(html[lang="ne"]) .ctaBtn {
+  white-space: normal;
+  text-align: center;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 980px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+
+  .heroVisual {
+    order: -1;
+    justify-items: start;
+  }
+
+  .orbit {
+    width: min(300px, 72vw);
+  }
+
+  .doshaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .stepGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ctaCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .trustList {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stepGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroActions a {
+    justify-content: center;
+  }
+}

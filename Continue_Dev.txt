@@ -1,0 +1,4 @@
+Great job on the Round 2 audit! Please make these 3 small Nepali typo/grammar fixes in questions-stage1.ts and questions-stage2.ts:
+1. In lib/prakriti/ne/questions-stage1.ts: Replace "फररा" with "गोरो" (so it reads "गोरो, गुलाबी वा रातो झल्कोसहित" and "गोरो वर्ण").
+2. In lib/prakriti/ne/questions-stage1.ts: Change "सुन्निने, दुख्ने वा सुज्दा तातो महसुस हुन्छ" to "सुन्निने, दुख्ने वा छुँदा तातो महसुस हुने".
+3. In lib/prakriti/ne/questions-stage2.ts: Fix the spelling typo "छिटो थक्छु" to "छिटो थाक्छु".

@@ -1,0 +1,254 @@
+.formCard {
+  padding: clamp(24px, 3.4vw, 40px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.formHead {
+  margin-bottom: 26px;
+}
+
+.formTitle {
+  margin-top: 14px;
+  font-size: clamp(1.7rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.formSub {
+  margin-top: 10px;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.label span {
+  color: var(--brand-hover);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 13px 15px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text-strong);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-soft);
+  opacity: 0.75;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--brand-hover);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+}
+
+.input[type="date"] {
+  min-height: 48px;
+}
+
+select.input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--border);
+}
+
+.fine {
+  flex: 1;
+  min-width: 220px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.errorBox {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--danger);
+}
+
+.submitRow button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* success */
+
+.successIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand);
+  margin-bottom: 18px;
+}
+
+.successTitle {
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.successText {
+  margin-top: 12px;
+  max-width: 460px;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.summary {
+  margin: 26px 0;
+  padding: 6px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.summaryRow:last-child {
+  border-bottom: none;
+}
+
+.summaryLabel {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  padding-top: 3px;
+}
+
+.summaryValue {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-strong);
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryValue {
+    text-align: left;
+  }
+}
+
+/* ---- Nepali typography ---- */
+
+:global(html[lang="ne"]) .formTitle {
+  line-height: 1.42;
+}
+
+:global(html[lang="ne"]) .formSub {
+  line-height: 1.78;
+}
+
+:global(html[lang="ne"]) .label {
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  line-height: 1.5;
+}
+
+:global(html[lang="ne"]) .input,
+:global(html[lang="ne"]) .textarea {
+  line-height: 1.6;
+}
+
+:global(html[lang="ne"]) .summaryLabel {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  line-height: 1.5;
+}
+
+:global(html[lang="ne"]) .summaryValue {
+  line-height: 1.6;
+}
+
+:global(html[lang="ne"]) .successTitle {
+  line-height: 1.4;
+}
+
+:global(html[lang="ne"]) .successText {
+  line-height: 1.82;
+}
+
+:global(html[lang="ne"]) .fine {
+  line-height: 1.72;
+}

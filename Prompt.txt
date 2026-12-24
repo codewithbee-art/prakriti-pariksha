@@ -1,0 +1,31 @@
+Create a modern, interactive "Prakriti Pariksha" (Ayurvedic Body Constitution) self-assessment page at `/prakriti-test` (and reusable component `components/PrakritiQuiz.tsx`) matching the warm, holistic design of drbishnuacharya.com.
+
+### 1. Seamless, Fatigue-Free UX (One Question at a Time)
+- **Card-Based Stepper:** Never show a table. Display ONE question at a time in a centered, calming card with smooth slide/fade transitions.
+- **3 Clear Stages:** Group the 30 questions into 3 progressive sections with a clean top progress bar:
+  - *Stage 1: Physical Blueprint (Body Frame, Skin, Hair, Joints, Teeth, Voice)*
+  - *Stage 2: Digestion, Energy & Daily Rhythm (Hunger, Bowels, Sleep, Weather, Pace)*
+  - *Stage 3: Mind, Mood & Personality (Memory, Focus, Stress Reaction, Social & Spending Habits)*
+- **Zero-Friction Interaction:** Clicking an option highlights it briefly (300ms) and auto-advances to the next question. Include a "Back" button to edit previous answers.
+- **Blind Options:** Do NOT display "Vata", "Pitta", or "Kapha" labels during the quiz, and randomize option order per question so users answer instinctively without bias.
+- **Conversational Rewrite:** Rewrite all 30 questions and options from the provided dataset into clear, natural, everyday language (e.g., "Body Frame" -> "How would you describe your natural body build?") while preserving the exact clinical meaning of all 30 items.
+
+### 2. High-Accuracy Clinical Scoring Engine
+- **Weighted Scoring (Prakriti vs. Vikriti accuracy):**
+  - Assign a weight of **1.5 points** to core lifelong anatomical/physiological traits (Body Frame, Hair Type/Color, Skin, Complexion, Nails, Teeth, Joints, Eyeballs, Voice, Natural Hunger, Body Temperature) because these best reflect true birth constitution (*Prakriti*).
+  - Assign a weight of **1.0 point** to behavioral/variable traits (Sleep, Mood, Dreams, Spending, Work Pace, Weather Tolerance).
+- **7 Constitution Classifications:** Calculate exact percentages for Vata, Pitta, and Kapha, then classify the user into one of 7 authentic Ayurvedic types:
+  - Single-Dosha (`Vata`, `Pitta`, `Kapha`) if one Dosha is >= 45% and leads the second by >= 12%.
+  - Dual-Dosha (`Vata-Pitta`, `Pitta-Kapha`, `Vata-Kapha`) if the top two Doshas are within 12% of each other.
+  - Tri-Dosha (`Sama Prakriti / Vata-Pitta-Kapha`) if all three are within 8% of each other.
+
+### 3. Hyper-Personalized "That's So Me" Result Report
+Build a rich, structured results dashboard that dynamically personalizes the text using the user's actual answers:
+- **Visual Dosha Breakdown:** Animated percentage bars/rings for Vata, Pitta, and Kapha with a clear badge for their specific constitution (e.g., *"Your Constitution: Vata-Pitta (Air & Fire)"*).
+- **"Why This Matches You" (Dynamic Trait Mirroring):** Automatically pull 4–5 specific traits the user actually selected during the quiz (e.g., *"Based on your answers—such as your sharp hunger when meals are delayed, quick learning pace, and sensitivity to cold/heat..."*) and weave them into a personalized opening summary so the user feels genuinely understood.
+- **Deep-Dive Accordion/Tabs tailored to all 7 Prakriti types:**
+  1. **Your Natural Superpowers:** Physical and mental strengths when in balance.
+  2. **Early Imbalance Warning Signs:** Specific symptoms they are prone to when stressed or eating poorly (e.g., acidity/irritability for Pitta, bloating/anxiety for Vata, sluggishness/weight gain for Kapha).
+  3. **Personalized Diet Blueprint:** Foods to favor, foods to minimize, and ideal meal timing.
+  4. **Daily Routine (Dinacharya) & Exercise:** Best time to wake, ideal workout style, and stress-reset habits.
+- **Clinic Conversion CTA:** Add a prominent card at the bottom: *"Want a deeper clinical Nadi Pariksha (Pulse Diagnosis) & personalized herbal plan?"* with a primary button linking to `/book-appointment?prakriti=[ResultType]` so Dr. Bishnu Acharya sees their result before the consultation, plus a "Share / Print Report" and "Retake Test" button.
