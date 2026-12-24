@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Noto_Sans_Devanagari, Playfair_Display, Source_Sans_3 } from "next/font/google";
+import { DEFAULT_LANG } from "@/lib/i18n";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -61,7 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <html
-      lang="ne"
+      lang={DEFAULT_LANG}
+      data-lang={DEFAULT_LANG}
       className={`${playfair.variable} ${sourceSans.variable} ${notoDevanagari.variable}`}
     >
       <body>

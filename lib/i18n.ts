@@ -1,7 +1,7 @@
-/** App-wide language helpers. Nepali ("ne") is the default language. */
+/** App-wide language helpers. English ("en") is the default language. */
 export type Lang = "ne" | "en";
 
-export const DEFAULT_LANG: Lang = "ne";
+export const DEFAULT_LANG: Lang = "en";
 
 /** localStorage key for the visitor's language preference. */
 export const LANG_STORAGE_KEY = "pp.lang";
