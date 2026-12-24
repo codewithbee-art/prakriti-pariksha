@@ -591,6 +591,14 @@
     max-width: min(300px, 72vw);
   }
 
+  .orbitDonut {
+    width: 208px;
+    height: 208px;
+    min-width: 208px;
+    min-height: 208px;
+    flex-shrink: 0;
+  }
+
   .doshaGrid {
     grid-template-columns: 1fr;
   }
