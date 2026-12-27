@@ -1309,7 +1309,7 @@ export default function PrakritiQuiz() {
                   </h2>
                   <p className={styles.saveText}>
                     {ne
-                      ? "क्लिनिकमा डा. बिष्णु आचार्यले तपाईंको पूरा प्रतिवेदन हेर्न सकून् भने आफ्नो नाम र फोन नम्बर लेख्नुहोस्।"
+                      ? "क्लिनिकमा डा. बिष्णु आचार्यले तपाईंको पूरा प्रतिवेदन सहजै हेर्न सक्नुहोस् भन्नका लागि कृपया आफ्नो नाम र फोन नम्बर लेख्नुहोस्।"
                       : "Add your name and phone number so Dr. Bishnu Acharya can open your complete report in clinic."}
                   </p>
                 </div>
