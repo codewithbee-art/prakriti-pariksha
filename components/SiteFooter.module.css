@@ -129,6 +129,13 @@
   text-underline-offset: 3px;
 }
 
+.linkSubtle {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: rgba(219, 234, 254, 0.6);
+  letter-spacing: 0.02em;
+}
+
 .doshaRow {
   display: inline-flex;
   align-items: center;

@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./PrakritiQuiz.module.css";
 import { useLanguage } from "./LanguageProvider";
+import {
+  CLINIC_PIN_HEADER,
+  CLINIC_PIN_STORAGE_KEY,
+  formatClinicDateTime,
+  type HistoryRecord,
+} from "@/lib/clinic";
 import { localizeDigits, padNumber } from "@/lib/i18n";
 import { STORAGE_KEY, classificationFromKey, isConstitutionKey } from "@/lib/prakriti/labels";
 import {
@@ -236,6 +242,16 @@ export default function PrakritiQuiz() {
   const [openSection, setOpenSection] = useState<string | null>("superpowers");
   const [toast, setToast] = useState<ToastState>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [history, setHistory] = useState<HistoryRecord | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<
+    "missingPin" | "invalidPin" | "notFound" | "network" | null
+  >(null);
+  const [saveName, setSaveName] = useState("");
+  const [savePhone, setSavePhone] = useState("");
+  const [saveState, setSaveState] = useState<
+    "idle" | "submitting" | "saved" | "invalid" | "error"
+  >("idle");
 
   const timer = useRef<number | null>(null);
   const resultRef = useRef<HTMLElement | null>(null);
@@ -245,8 +261,76 @@ export default function PrakritiQuiz() {
   /* ---------------- restore ---------------- */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const historyId = params.get("historyId");
     const sharedKey = params.get("r");
     const sharedScores = params.get("s");
+
+    if (historyId) {
+      setHistoryLoading(true);
+      setHistoryError(null);
+
+      let cancelled = false;
+      let pin = "";
+      try {
+        pin = window.sessionStorage.getItem(CLINIC_PIN_STORAGE_KEY) ?? "";
+      } catch {
+        /* storage unavailable */
+      }
+
+      if (!pin) {
+        setHistoryLoading(false);
+        setHistoryError("missingPin");
+        return;
+      }
+
+      (async () => {
+        try {
+          const response = await fetch(`/api/history?id=${encodeURIComponent(historyId)}`, {
+            headers: { [CLINIC_PIN_HEADER]: pin },
+            cache: "no-store",
+          });
+          if (cancelled) return;
+          if (response.status === 401) {
+            setHistoryError("invalidPin");
+            return;
+          }
+          if (response.status === 404) {
+            setHistoryError("notFound");
+            return;
+          }
+          if (!response.ok) throw new Error(`History request failed: ${response.status}`);
+
+          const data = (await response.json()) as { record?: HistoryRecord };
+          if (cancelled) return;
+          const record = data.record;
+          if (!record || !isConstitutionKey(record.prakriti_key)) {
+            throw new Error("Invalid saved record.");
+          }
+
+          const recordScores: Scores = {
+            vata: Number(record.scores?.vata) || 0,
+            pitta: Number(record.scores?.pitta) || 0,
+            kapha: Number(record.scores?.kapha) || 0,
+          };
+
+          setAnswers(record.answers && typeof record.answers === "object" ? record.answers : {});
+          setHistory({ ...record, scores: recordScores });
+          setOpenSection("superpowers");
+          setPhase("result");
+          setHasResult(false);
+          setHasProgress(false);
+          setHydrated(true);
+        } catch {
+          if (!cancelled) setHistoryError("network");
+        } finally {
+          if (!cancelled) setHistoryLoading(false);
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     if (sharedKey && isConstitutionKey(sharedKey) && sharedScores) {
       const parts = sharedScores.split(",").map((n) => Number(n));
@@ -297,14 +381,14 @@ export default function PrakritiQuiz() {
 
   /* ---------------- persist ---------------- */
   useEffect(() => {
-    // A shared result link is a read-only view — never overwrite the visitor's own progress.
-    if (!hydrated || shared) return;
+    // Shared and saved-history views are read-only — never overwrite the visitor's own progress.
+    if (!hydrated || shared || history) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, answers, index, seed }));
     } catch {
       /* ignore quota / privacy errors */
     }
-  }, [phase, answers, index, seed, hydrated, shared]);
+  }, [phase, answers, index, seed, hydrated, shared, history]);
 
   // Tell the site header when a result appears (or is cleared), so its
   // internal "Book Consultation" link can carry the visitor's constitution.
@@ -350,12 +434,13 @@ export default function PrakritiQuiz() {
   /* ---------------- derived ---------------- */
   const detail = useMemo(() => scoreAnswers(answers), [answers]);
 
-  const scores: Scores = shared ? shared.scores : detail.scores;
+  const scores: Scores = history ? history.scores : shared ? shared.scores : detail.scores;
 
-  const classification = useMemo(
-    () => (shared ? classificationFromKey(shared.key, shared.scores) : classify(detail.scores)),
-    [shared, detail.scores]
-  );
+  const classification = useMemo(() => {
+    if (history) return classificationFromKey(history.prakriti_key, history.scores);
+    if (shared) return classificationFromKey(shared.key, shared.scores);
+    return classify(detail.scores);
+  }, [history, shared, detail.scores]);
 
   const report = useMemo(
     () => buildReport(classification, scores, answers, lang),
@@ -438,6 +523,12 @@ export default function PrakritiQuiz() {
     setDirection(1);
     setSeed(randomSeed());
     setShared(null);
+    setHistory(null);
+    setHistoryError(null);
+    setHistoryLoading(false);
+    setSaveState("idle");
+    setSaveName("");
+    setSavePhone("");
     setHasResult(false);
     setHasProgress(false);
     setOpenSection("superpowers");
@@ -505,6 +596,42 @@ export default function PrakritiQuiz() {
     }
   };
 
+  const saveForDoctor = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (saveState === "submitting") return;
+
+    const patientName = saveName.trim();
+    const phone = savePhone.trim();
+    if (!patientName || phone.replace(/\D/g, "").length < 7) {
+      setSaveState("invalid");
+      return;
+    }
+
+    setSaveState("submitting");
+    try {
+      const response = await fetch("/api/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName,
+          phone,
+          prakritiKey: report.key,
+          prakritiTitle: report.title,
+          scores,
+          answers,
+          lang,
+        }),
+      });
+      if (!response.ok) throw new Error(`Saving result failed: ${response.status}`);
+      const data = (await response.json()) as { success?: boolean; id?: string };
+      if (!data.success) throw new Error("Saving result failed.");
+      setSaveState("saved");
+    } catch (error) {
+      console.error("Saving Prakriti result for doctor failed", error);
+      setSaveState("error");
+    }
+  };
+
   /* ---------------- keyboard ---------------- */
   useEffect(() => {
     if (phase !== "quiz") return;
@@ -553,6 +680,58 @@ export default function PrakritiQuiz() {
   /* ================================================================
      RENDER
      ================================================================ */
+
+  if (historyLoading) {
+    return (
+      <div className={styles.root}>
+        <section className={styles.historyState} role="status" aria-live="polite">
+          <span className="eyebrow">{ne ? "सुरक्षित प्रतिवेदन" : "Saved report"}</span>
+          <h1 className={styles.historyStateTitle}>
+            {ne ? "सुरक्षित प्रतिवेदन लोड हुँदैछ…" : "Loading saved report…"}
+          </h1>
+        </section>
+      </div>
+    );
+  }
+
+  if (historyError) {
+    const errorText =
+      historyError === "missingPin"
+        ? ne
+          ? "यो सुरक्षित प्रतिवेदन हेर्न पहिले चिकित्सक इतिहास पृष्ठमा क्लिनिक PIN प्रविष्ट गर्नुहोस्।"
+          : "Enter the clinic PIN on the Doctor History page first to open this saved report."
+        : historyError === "invalidPin"
+          ? ne
+            ? "क्लिनिक PIN मिलेन वा म्याद सकियो। कृपया इतिहास पृष्ठबाट फेरि PIN प्रविष्ट गर्नुहोस्।"
+            : "The clinic PIN is invalid or has expired. Please enter it again from Doctor History."
+          : historyError === "notFound"
+            ? ne
+              ? "यो अभिलेख भेटिएन वा हटाइएको हुन सक्छ।"
+              : "This saved record could not be found. It may have been removed."
+            : ne
+              ? "सर्भरसँग सम्पर्क हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।"
+              : "Could not reach the server. Please try again.";
+
+    return (
+      <div className={styles.root}>
+        <section className={styles.historyState}>
+          <span className="eyebrow">{ne ? "सुरक्षित प्रतिवेदन" : "Saved report"}</span>
+          <h1 className={styles.historyStateTitle}>
+            {ne ? "यो प्रतिवेदन हेर्न सकिएन" : "We couldn't open this saved report"}
+          </h1>
+          <p className={styles.historyStateText}>{errorText}</p>
+          <div className={styles.historyStateActions}>
+            <Link href="/history" className="btn btnPrimary">
+              {ne ? "चिकित्सक इतिहासमा जानुहोस्" : "Go to Doctor History"}
+            </Link>
+            <Link href="/prakriti-test" className="btn btnGhost">
+              {ne ? "नयाँ परीक्षण सुरु गर्नुहोस्" : "Take the assessment"}
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.root}>
@@ -764,6 +943,34 @@ export default function PrakritiQuiz() {
             </span>
             <span>{ne ? "प्रकृति परीक्षण प्रतिवेदन" : "Prakriti Pariksha Report"}</span>
           </div>
+
+          {history && (
+            <div className={styles.historyBanner}>
+              <span className={styles.historyBannerKicker}>
+                {ne ? "क्लिनिकमा सुरक्षित प्रतिवेदन" : "Saved in-clinic assessment"}
+              </span>
+              <div className={styles.historyBannerGrid}>
+                <div className={styles.historyMeta}>
+                  <span className={styles.historyMetaLabel}>{ne ? "बिरामी" : "Patient"}</span>
+                  <strong className={styles.historyMetaValue}>{history.patient_name}</strong>
+                </div>
+                <div className={styles.historyMeta}>
+                  <span className={styles.historyMetaLabel}>{ne ? "फोन" : "Phone"}</span>
+                  <strong className={styles.historyMetaValue} dir="ltr">
+                    {history.phone}
+                  </strong>
+                </div>
+                <div className={styles.historyMeta}>
+                  <span className={styles.historyMetaLabel}>
+                    {ne ? "परीक्षण मिति" : "Assessed on"}
+                  </span>
+                  <strong className={styles.historyMetaValue}>
+                    {formatClinicDateTime(history.created_at, lang)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className={styles.resultHero}>
             <div className={styles.resultHeroText}>
@@ -1086,6 +1293,111 @@ export default function PrakritiQuiz() {
               <p className={styles.sectionNote}>{report.routine.note}</p>
             </Section>
           </div>
+
+          {/* Save result for the doctor */}
+          {!history && !shared && (
+            <div className={styles.saveCard} data-print="hide">
+              <div className={styles.saveHead}>
+                <span className={styles.saveIcon} aria-hidden="true">
+                  <IconLeaf />
+                </span>
+                <div>
+                  <h2 className={styles.saveTitle}>
+                    {ne
+                      ? "डाक्टरको लागि नतिजा सुरक्षित गर्नुहोस्"
+                      : "Save Result for Doctor"}
+                  </h2>
+                  <p className={styles.saveText}>
+                    {ne
+                      ? "क्लिनिकमा डा. बिष्णु आचार्यले तपाईंको पूरा प्रतिवेदन हेर्न सकून् भने आफ्नो नाम र फोन नम्बर लेख्नुहोस्।"
+                      : "Add your name and phone number so Dr. Bishnu Acharya can open your complete report in clinic."}
+                  </p>
+                </div>
+              </div>
+
+              {saveState === "saved" ? (
+                <div className={styles.saveBadge} role="status">
+                  <span className={styles.saveBadgeIcon} aria-hidden="true">
+                    <IconCheck />
+                  </span>
+                  <span>
+                    {ne
+                      ? "सुरक्षित भयो! डा. बिष्णु आचार्यले अब तपाईंको प्रतिवेदन हेर्न सक्नुहुनेछ।"
+                      : "Saved! Dr. Bishnu Acharya can now view your report"}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <form className={styles.saveForm} onSubmit={saveForDoctor}>
+                    <div className={styles.saveField}>
+                      <label className={styles.saveLabel} htmlFor="pp-save-name">
+                        {ne ? "पूरा नाम" : "Full Name"}
+                      </label>
+                      <input
+                        id="pp-save-name"
+                        className={styles.saveInput}
+                        type="text"
+                        autoComplete="name"
+                        aria-required="true"
+                        placeholder={ne ? "तपाईंको पूरा नाम" : "Your full name"}
+                        value={saveName}
+                        onChange={(e) => {
+                          setSaveName(e.target.value);
+                          if (saveState === "invalid" || saveState === "error") setSaveState("idle");
+                        }}
+                      />
+                    </div>
+                    <div className={styles.saveField}>
+                      <label className={styles.saveLabel} htmlFor="pp-save-phone">
+                        {ne ? "फोन नम्बर" : "Phone Number"}
+                      </label>
+                      <input
+                        id="pp-save-phone"
+                        className={styles.saveInput}
+                        type="tel"
+                        autoComplete="tel"
+                        aria-required="true"
+                        placeholder="+977 …"
+                        value={savePhone}
+                        onChange={(e) => {
+                          setSavePhone(e.target.value);
+                          if (saveState === "invalid" || saveState === "error") setSaveState("idle");
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className={`btn btnPrimary ${styles.saveBtn}`}
+                      disabled={saveState === "submitting"}
+                      aria-busy={saveState === "submitting"}
+                    >
+                      {saveState === "submitting"
+                        ? ne
+                          ? "सुरक्षित हुँदैछ…"
+                          : "Saving…"
+                        : ne
+                          ? "नतिजा सुरक्षित गर्नुहोस्"
+                          : "Save Result"}
+                    </button>
+                  </form>
+                  {saveState === "invalid" && (
+                    <p className={styles.saveError} role="alert">
+                      {ne
+                        ? "कृपया पूरा नाम र मान्य फोन नम्बर लेख्नुहोस्।"
+                        : "Please enter a full name and a valid phone number."}
+                    </p>
+                  )}
+                  {saveState === "error" && (
+                    <p className={styles.saveError} role="alert">
+                      {ne
+                        ? "नतिजा सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+                        : "Could not save the result. Please try again."}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
           {/* CTA */}
           <div className={styles.cta}>

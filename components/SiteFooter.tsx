@@ -23,6 +23,7 @@ export default function SiteFooter() {
     { href: "/", label: ne ? "प्रकृति गृह" : "Prakriti Home" },
     { href: "/prakriti-test", label: ne ? "प्रकृति परीक्षण" : "Take Assessment" },
     { href: "/book-appointment", label: ne ? "परामर्श बुक गर्नुहोस्" : "Book Consultation" },
+    { href: "/history", label: ne ? "चिकित्सक इतिहास" : "Doctor History", subtle: true },
   ];
 
   const mainLinks = [
@@ -72,7 +73,11 @@ export default function SiteFooter() {
         <nav className={styles.col} aria-label={ne ? "प्रकृति परीक्षण लिङ्कहरू" : "Prakriti Pariksha links"}>
           <h3 className={styles.colTitle}>{ne ? "प्रकृति परीक्षण" : "Prakriti Pariksha"}</h3>
           {subappLinks.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.link}>
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`${styles.link} ${"subtle" in item && item.subtle ? styles.linkSubtle : ""}`}
+            >
               {item.label}
             </Link>
           ))}

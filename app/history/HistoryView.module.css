@@ -1,0 +1,370 @@
+.page {
+  padding: clamp(32px, 5vw, 64px) 0 88px;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.gateCard {
+  max-width: 520px;
+  margin: 24px auto 0;
+  padding: clamp(28px, 5vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.gateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand-royal);
+}
+
+.title {
+  margin-top: 10px;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  color: var(--brand);
+}
+
+.lede {
+  margin-top: 12px;
+  max-width: 420px;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.muted {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.pinForm {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 24px;
+  text-align: left;
+}
+
+.pinLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+
+.pinInput {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.pinInput:focus {
+  border-color: var(--brand-royal);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+}
+
+.unlockBtn {
+  margin-top: 14px;
+  justify-content: center;
+}
+
+.error {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading {
+  margin-top: 8px;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  color: var(--brand);
+}
+
+.headSub {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+}
+
+.lockBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--brand-hover);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.lockBtn:hover {
+  background: #eff6ff;
+  border-color: var(--brand-royal);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 460px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 40px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.searchInput:focus {
+  border-color: var(--brand-royal);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+}
+
+.count {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+
+.empty {
+  padding: 44px 20px;
+  text-align: center;
+  background: var(--surface-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-soft);
+  font-size: 0.94rem;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table thead th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background: #f8fbff;
+}
+
+.dateCell {
+  white-space: nowrap;
+  color: var(--text-soft);
+  font-size: 0.84rem;
+}
+
+.nameCell {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.phoneCell {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ratio {
+  min-width: 150px;
+}
+
+.bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+}
+
+.ratioLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.actionCell {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.viewLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: var(--brand-royal);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.viewLink:hover {
+  background: #dbeafe;
+  border-color: var(--brand-royal);
+  color: var(--brand-deep);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:global(html[lang="ne"]) .table thead th {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+:global(html[lang="ne"]) .pinLabel {
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .head {
+    align-items: flex-start;
+  }
+
+  .table {
+    min-width: 760px;
+  }
+}
