@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { CLINIC_PIN_HEADER } from "@/lib/clinic";
+import { verifyClinicPin } from "@/lib/clinic-pin";
 import { isConstitutionKey } from "@/lib/prakriti/labels";
 import type { Answers, ConstitutionKey, Dosha, Scores } from "@/lib/prakriti/types";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -38,18 +38,8 @@ function sanitizeScores(input: unknown): Scores | null {
   return scores;
 }
 
-function pinsMatch(provided: string, configured: string): boolean {
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(configured, "utf8");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
-
-function isAuthorized(request: Request): boolean {
-  const configured = process.env.CLINIC_HISTORY_PIN?.trim();
-  const provided = request.headers.get(CLINIC_PIN_HEADER)?.trim();
-  if (!configured || !provided) return false;
-  return pinsMatch(provided, configured);
+async function isAuthorized(request: Request): Promise<boolean> {
+  return verifyClinicPin(request.headers.get(CLINIC_PIN_HEADER));
 }
 
 export async function POST(request: Request) {
@@ -116,7 +106,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!(await isAuthorized(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
   }
 

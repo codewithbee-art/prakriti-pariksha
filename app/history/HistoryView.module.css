@@ -128,7 +128,15 @@
   color: var(--text-soft);
 }
 
-.lockBtn {
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lockBtn,
+.changeBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -145,8 +153,119 @@
   transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
-.lockBtn:hover {
+.lockBtn:hover,
+.changeBtn:hover {
   background: #eff6ff;
+  border-color: var(--brand-royal);
+}
+
+.changeBtn {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: var(--brand-royal);
+}
+
+.changeBtn:hover {
+  background: #dbeafe;
+}
+
+.success {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.pinPanel {
+  padding: clamp(20px, 3vw, 28px);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.pinPanelHead {
+  margin-bottom: 18px;
+}
+
+.pinPanelTitle {
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  color: var(--brand);
+}
+
+.pinPanelSub {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.pinPanelForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: end;
+}
+
+.pinPanelField {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pinPanelField .pinLabel {
+  margin-bottom: 6px;
+}
+
+.pinPanelField .pinInput {
+  height: 44px;
+  letter-spacing: 0.08em;
+}
+
+.pinPanelError {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.pinPanelActions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.savePinBtn {
+  justify-content: center;
+}
+
+.savePinBtn:disabled {
+  opacity: 0.68;
+  cursor: progress;
+}
+
+.cancelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.cancelBtn:hover {
+  background: var(--surface-2);
   border-color: var(--brand-royal);
 }
 
@@ -362,6 +481,10 @@
 @media (max-width: 640px) {
   .head {
     align-items: flex-start;
+  }
+
+  .pinPanelForm {
+    grid-template-columns: 1fr;
   }
 
   .table {

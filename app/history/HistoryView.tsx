@@ -52,6 +52,14 @@ export default function HistoryView() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [showPinPanel, setShowPinPanel] = useState(false);
+  const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [pinChangeError, setPinChangeError] = useState<
+    "invalid" | "mismatch" | "unauthorized" | "server" | null
+  >(null);
+  const [pinChangeSuccess, setPinChangeSuccess] = useState(false);
+  const [savingPin, setSavingPin] = useState(false);
 
   /* Restore a previously verified PIN for this browser session. */
   useEffect(() => {
@@ -141,6 +149,69 @@ export default function HistoryView() {
     setPin(candidate);
   };
 
+  const handleChangePin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!pin || savingPin) return;
+
+    const next = newPin.trim();
+    const confirm = confirmPin.trim();
+
+    if (next.length < 4 || next.length > 12) {
+      setPinChangeError("invalid");
+      return;
+    }
+    if (next !== confirm) {
+      setPinChangeError("mismatch");
+      return;
+    }
+
+    setSavingPin(true);
+    setPinChangeError(null);
+    setPinChangeSuccess(false);
+    try {
+      const response = await fetch("/api/history/pin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          [CLINIC_PIN_HEADER]: pin,
+        },
+        body: JSON.stringify({ newPin: next }),
+      });
+
+      if (response.status === 401) {
+        setPinChangeError("unauthorized");
+        return;
+      }
+      if (!response.ok) throw new Error(`PIN change failed: ${response.status}`);
+      const data = (await response.json()) as { success?: boolean };
+      if (!data.success) throw new Error("PIN change failed.");
+
+      try {
+        window.sessionStorage.setItem(CLINIC_PIN_STORAGE_KEY, next);
+      } catch {
+        /* ignore */
+      }
+      setPin(next);
+      setNewPin("");
+      setConfirmPin("");
+      setShowPinPanel(false);
+      setPinChangeSuccess(true);
+      setAuthError(false);
+    } catch (err) {
+      console.error("Changing clinic PIN failed", err);
+      setPinChangeError("server");
+    } finally {
+      setSavingPin(false);
+    }
+  };
+
+  const closePinPanel = () => {
+    setShowPinPanel(false);
+    setNewPin("");
+    setConfirmPin("");
+    setPinChangeError(null);
+  };
+
   const lock = () => {
     try {
       window.sessionStorage.removeItem(CLINIC_PIN_STORAGE_KEY);
@@ -154,7 +225,30 @@ export default function HistoryView() {
     setAuthError(false);
     setLoadError(false);
     setLoading(false);
+    setShowPinPanel(false);
+    setNewPin("");
+    setConfirmPin("");
+    setPinChangeError(null);
+    setPinChangeSuccess(false);
+    setSavingPin(false);
   };
+
+  const pinChangeMessage =
+    pinChangeError === "invalid"
+      ? ne
+        ? "PIN ४ देखि १२ अक्षरको हुनुपर्छ।"
+        : "PIN must be 4 to 12 characters."
+      : pinChangeError === "mismatch"
+        ? ne
+          ? "नयाँ PIN र पुष्टि मिलेनन्।"
+          : "New PIN and confirmation do not match."
+        : pinChangeError === "unauthorized"
+          ? ne
+            ? "हालको PIN मान्य छैन। कृपया फेरि लगइन गर्नुहोस्।"
+            : "Your current session PIN is no longer valid. Please log in again."
+          : ne
+            ? "PIN परिवर्तन गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+            : "Could not change the PIN. Please try again.";
 
   if (pin === null) {
     return (
@@ -233,11 +327,109 @@ export default function HistoryView() {
                 : "Prakriti Pariksha reports saved in the clinic."}
             </p>
           </div>
-          <button type="button" className={styles.lockBtn} onClick={lock}>
-            <IconOut />
-            {ne ? "लक गर्नुहोस्" : "Lock / Logout"}
-          </button>
+          <div className={styles.headActions}>
+            <button
+              type="button"
+              className={styles.changeBtn}
+              aria-expanded={showPinPanel}
+              onClick={() => {
+                setShowPinPanel((open) => !open);
+                setPinChangeError(null);
+                setPinChangeSuccess(false);
+              }}
+            >
+              <IconLock />
+              {ne ? "पिन परिवर्तन" : "Change PIN"}
+            </button>
+            <button type="button" className={styles.lockBtn} onClick={lock}>
+              <IconOut />
+              {ne ? "लक गर्नुहोस्" : "Lock / Logout"}
+            </button>
+          </div>
         </header>
+
+        {pinChangeSuccess && (
+          <p className={styles.success} role="status">
+            {ne
+              ? "PIN सफलतापूर्वक परिवर्तन भयो। तपाईं लगइन नै रहनुहुनेछ।"
+              : "PIN changed successfully. You remain logged in."}
+          </p>
+        )}
+
+        {showPinPanel && (
+          <section className={styles.pinPanel} aria-label={ne ? "पिन परिवर्तन" : "Change PIN"}>
+            <div className={styles.pinPanelHead}>
+              <h2 className={styles.pinPanelTitle}>
+                {ne ? "क्लिनिक PIN परिवर्तन गर्नुहोस्" : "Change clinic PIN"}
+              </h2>
+              <p className={styles.pinPanelSub}>
+                {ne
+                  ? "४–१२ अक्षरको नयाँ PIN छान्नुहोस्। परिवर्तनपछि तपाईं लगइन नै रहनुहुनेछ।"
+                  : "Choose a new PIN between 4 and 12 characters. You will stay logged in after the change."}
+              </p>
+            </div>
+            <form className={styles.pinPanelForm} onSubmit={handleChangePin}>
+              <div className={styles.pinPanelField}>
+                <label className={styles.pinLabel} htmlFor="new-clinic-pin">
+                  {ne ? "नयाँ PIN" : "New PIN"}
+                </label>
+                <input
+                  id="new-clinic-pin"
+                  className={styles.pinInput}
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPin}
+                  onChange={(e) => {
+                    setNewPin(e.target.value);
+                    setPinChangeError(null);
+                  }}
+                  placeholder={ne ? "नयाँ PIN" : "New PIN"}
+                />
+              </div>
+              <div className={styles.pinPanelField}>
+                <label className={styles.pinLabel} htmlFor="confirm-clinic-pin">
+                  {ne ? "नयाँ PIN पुष्टि गर्नुहोस्" : "Confirm New PIN"}
+                </label>
+                <input
+                  id="confirm-clinic-pin"
+                  className={styles.pinInput}
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmPin}
+                  onChange={(e) => {
+                    setConfirmPin(e.target.value);
+                    setPinChangeError(null);
+                  }}
+                  placeholder={ne ? "नयाँ PIN पुष्टि गर्नुहोस्" : "Confirm new PIN"}
+                />
+              </div>
+              {pinChangeError && (
+                <p className={`${styles.error} ${styles.pinPanelError}`} role="alert">
+                  {pinChangeMessage}
+                </p>
+              )}
+              <div className={styles.pinPanelActions}>
+                <button
+                  type="submit"
+                  className={`btn btnPrimary ${styles.savePinBtn}`}
+                  disabled={savingPin}
+                  aria-busy={savingPin}
+                >
+                  {savingPin
+                    ? ne
+                      ? "परिवर्तन हुँदैछ…"
+                      : "Updating…"
+                    : ne
+                      ? "PIN सुरक्षित गर्नुहोस्"
+                      : "Save new PIN"}
+                </button>
+                <button type="button" className={styles.cancelBtn} onClick={closePinPanel}>
+                  {ne ? "रद्द गर्नुहोस्" : "Cancel"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
 
         <div className={styles.toolbar}>
           <div className={styles.searchWrap}>
