@@ -197,6 +197,8 @@
   background: linear-gradient(180deg, rgba(239, 246, 255, 0.92) 0%, rgba(248, 250, 252, 0.88) 100%);
   box-shadow: 0 28px 64px -36px rgba(30, 64, 175, 0.32), 0 2px 6px rgba(15, 23, 42, 0.03);
   overflow: hidden;
+  /* keeps the quiz card clear of the sticky site header when scrolled into view */
+  scroll-margin-top: 92px;
 }
 
 /* Subtle #DBEAFE/40 header bar */
@@ -1926,6 +1928,77 @@
   .ctaGhost {
     justify-content: center;
     width: 100%;
+  }
+}
+
+/* Mobile quiz focus: tighten vertical spacing so the prompt and all three
+   options (क, ख, ग) fit on a small screen without the last option being cut off. */
+@media (max-width: 640px) {
+  .frame {
+    scroll-margin-top: 80px;
+  }
+
+  .quiz {
+    padding: 16px 0 48px;
+  }
+
+  .frameBar {
+    padding: 12px 14px 10px;
+  }
+
+  .frameBarTop {
+    margin-bottom: 10px;
+  }
+
+  .cardWrap {
+    padding: 10px 12px 12px;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px 14px 14px;
+  }
+
+  .cardTop {
+    margin-bottom: 10px;
+  }
+
+  .qPrompt {
+    font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+    line-height: 1.22;
+  }
+
+  .qHint {
+    margin-top: 6px;
+    font-size: 0.82rem;
+  }
+
+  .options {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .option {
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    line-height: 1.42;
+  }
+
+  .optionKey {
+    width: 26px;
+    height: 26px;
+    font-size: 0.68rem;
+  }
+
+  .optionTick {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cardFoot {
+    margin-top: 14px;
+    padding-top: 10px;
   }
 }
 

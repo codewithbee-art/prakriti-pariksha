@@ -255,6 +255,7 @@ export default function PrakritiQuiz() {
 
   const timer = useRef<number | null>(null);
   const resultRef = useRef<HTMLElement | null>(null);
+  const quizRef = useRef<HTMLDivElement | null>(null);
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
 
@@ -413,8 +414,9 @@ export default function PrakritiQuiz() {
     }
   }, [phase]);
 
-  // Bring each new question (and the intro) into view from the top, so the
-  // progress bar and prompt are never left scrolled behind the sticky header.
+  // Keep the quiz card (stage header, progress bar, prompt and options) in
+  // view when starting or advancing questions, sitting just below the sticky
+  // header. The intro falls back to scrolling the page to the top.
   const didMount = useRef(false);
   useEffect(() => {
     if (!didMount.current) {
@@ -422,6 +424,10 @@ export default function PrakritiQuiz() {
       return;
     }
     if (phase === "result") return; // the result scroll is handled above
+    if (phase === "quiz" && quizRef.current) {
+      quizRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [phase, index]);
 
@@ -824,7 +830,7 @@ export default function PrakritiQuiz() {
       {/* ---------------------------------------------------------- QUIZ */}
       {phase === "quiz" && (
         <section className={styles.quiz} aria-label={ne ? "प्रकृति परीक्षण" : "Prakriti assessment"}>
-          <div className={styles.frame}>
+          <div className={styles.frame} ref={quizRef}>
             <div className={styles.frameBar}>
               <div className={styles.frameBarTop}>
                 <span className={styles.frameSection}>
