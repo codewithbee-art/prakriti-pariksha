@@ -166,3 +166,30 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, error: "Could not load history." }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id")?.trim() ?? "";
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ success: false, error: "Invalid record id." }, { status: 400 });
+  }
+
+  try {
+    const supabase = getSupabaseAdmin();
+    const { error } = await supabase.from("prakriti_history").delete().eq("id", id);
+
+    if (error) {
+      console.error("Supabase history delete failed:", error);
+      return NextResponse.json({ success: false, error: "Could not delete record." }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("History DELETE failed:", err);
+    return NextResponse.json({ success: false, error: "Could not delete record." }, { status: 500 });
+  }
+}

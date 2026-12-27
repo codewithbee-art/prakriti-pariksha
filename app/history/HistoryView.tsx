@@ -60,6 +60,8 @@ export default function HistoryView() {
   >(null);
   const [pinChangeSuccess, setPinChangeSuccess] = useState(false);
   const [savingPin, setSavingPin] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState(false);
 
   /* Restore a previously verified PIN for this browser session. */
   useEffect(() => {
@@ -212,6 +214,46 @@ export default function HistoryView() {
     setPinChangeError(null);
   };
 
+  const handleDelete = async (row: HistoryListItem) => {
+    if (!pin || deletingId) return;
+
+    const confirmation = ne
+      ? `के तपाईं ${row.patient_name} को यो रेकर्ड मेटाउन निश्चित हुनुहुन्छ?`
+      : `Are you sure you want to delete this record for ${row.patient_name}?`;
+    if (!window.confirm(confirmation)) return;
+
+    setDeletingId(row.id);
+    setDeleteError(false);
+    try {
+      const response = await fetch(`/api/history?id=${encodeURIComponent(row.id)}`, {
+        method: "DELETE",
+        headers: { [CLINIC_PIN_HEADER]: pin },
+      });
+
+      if (response.status === 401) {
+        try {
+          window.sessionStorage.removeItem(CLINIC_PIN_STORAGE_KEY);
+        } catch {
+          /* ignore */
+        }
+        setPin("");
+        setRows([]);
+        setAuthError(true);
+        return;
+      }
+      if (!response.ok) throw new Error(`History delete failed: ${response.status}`);
+      const data = (await response.json()) as { success?: boolean };
+      if (!data.success) throw new Error("History delete failed.");
+
+      setRows((previous) => previous.filter((item) => item.id !== row.id));
+    } catch (err) {
+      console.error("Deleting history record failed", err);
+      setDeleteError(true);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const lock = () => {
     try {
       window.sessionStorage.removeItem(CLINIC_PIN_STORAGE_KEY);
@@ -231,6 +273,8 @@ export default function HistoryView() {
     setPinChangeError(null);
     setPinChangeSuccess(false);
     setSavingPin(false);
+    setDeletingId(null);
+    setDeleteError(false);
   };
 
   const pinChangeMessage =
@@ -464,6 +508,14 @@ export default function HistoryView() {
           </p>
         )}
 
+        {deleteError && (
+          <p className={styles.error} role="alert">
+            {ne
+              ? "रेकर्ड हटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+              : "Could not delete the record. Please try again."}
+          </p>
+        )}
+
         {!loadError && !loading && rows.length === 0 && (
           <div className={styles.empty}>
             {query.trim()
@@ -546,12 +598,29 @@ export default function HistoryView() {
                         </div>
                       </td>
                       <td className={styles.actionCell}>
-                        <Link
-                          href={`/prakriti-test?historyId=${encodeURIComponent(row.id)}`}
-                          className={styles.viewLink}
-                        >
-                          {ne ? "पूरा प्रतिवेदन हेर्नुहोस्" : "View Full Report"}
-                        </Link>
+                        <div className={styles.actionGroup}>
+                          <Link
+                            href={`/prakriti-test?historyId=${encodeURIComponent(row.id)}`}
+                            className={styles.viewLink}
+                          >
+                            {ne ? "पूरा प्रतिवेदन हेर्नुहोस्" : "View Full Report"}
+                          </Link>
+                          <button
+                            type="button"
+                            className={styles.deleteBtn}
+                            onClick={() => handleDelete(row)}
+                            disabled={deletingId !== null}
+                            aria-busy={deletingId === row.id}
+                          >
+                            {deletingId === row.id
+                              ? ne
+                                ? "हटाउँदै…"
+                                : "Deleting…"
+                              : ne
+                                ? "हटाउनुहोस्"
+                                : "Delete"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
